@@ -1,0 +1,18 @@
+scripts:
+  setup: |
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    if command -v npm >/dev/null 2>&1; then
+      exec npm ci --engine-strict --include=dev
+    fi
+
+    if ! command -v corepack >/dev/null 2>&1; then
+      echo 'Orca setup requires Node 24.21+ with npm or Corepack on PATH.' >&2
+      exit 1
+    fi
+
+    # Pics has a compatible Node runtime and Corepack, but no npm binary.
+    export COREPACK_ENABLE_AUTO_PIN=0
+    exec corepack npm@11.20.0 ci --engine-strict --include=dev
+setupAgentStartupPolicy: wait-for-setup
