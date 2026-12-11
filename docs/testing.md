@@ -16,6 +16,11 @@ npm run check:workflows
 npm audit --audit-level=high
 ```
 
+Orca runs `npm ci` when creating a worktree with setup enabled. On Pics,
+where Node and Corepack are available, the hook can use Corepack to run the npm
+version bundled with Pics' Node release. Use `corepack npm@11.20.0 run <script>`
+for the checks above if `npm` is missing from your PATH.
+
 | Tier | What it establishes |
 | --- | --- |
 | Unit + contracts | Strict schemas, byte budgets, orchestration, state guards, public tools/argument shapes, annotations and output compatibility |
