@@ -30,9 +30,9 @@ jobs:
       id-token: write
     env:
       TAG: ${{ inputs.tag }}
-      # mcp-publisher v1.8.1 for linux_amd64; the digest is the release's registry_1.8.1_checksums.txt entry.
-      PUBLISHER_URL: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/mcp-publisher_linux_amd64.tar.gz
-      PUBLISHER_SHA256: a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc
+      # mcp-publisher v1.8.26 for linux_amd64; the digest is the release's registry_1.8.1_checksums.txt entry.
+      PUBLISHER_URL: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.26/mcp-publisher_linux_amd64.tar.gz
+      PUBLISHER_SHA256: 0236fbded8db89b856ac1497158895350e29343e57d6106647ee30cd570af2e6
     steps:
       - name: Check the tag
         run: |
