@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       # Workflows are code too: CodeQL checks them for injection and excessive permissions.
       # Both languages are interpreted, so no build mode is needed (it applies to one language per job).
-      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: actions, javascript-typescript
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
