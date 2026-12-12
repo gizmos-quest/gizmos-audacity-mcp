@@ -43,8 +43,9 @@ settings page.
 
 Dispatch **Release** (*Actions → Release → Run workflow* on `main`) with
 `initial` for the version already in `package.json` (first release only), or
-`patch`, `minor` or `major`. The job runs only in
-`gizmos-quest/gizmos-audacity-mcp`, never in a fork. It moves the changelog's
+`patch`, `minor` or `major`. In `gizmos-quest/gizmos-audacity-mcp`,
+the selected commit must pass the Ubuntu/macOS and Node 24/current matrix
+before the release job runs. The release job moves the changelog's
 Unreleased notes under the new version (dated by the dispatch commit), sets the
 version in `package.json`, the lockfile and `server.json`, and runs the CI gates.
 Right before `npm publish` it checks main and the tag again: a main that moved

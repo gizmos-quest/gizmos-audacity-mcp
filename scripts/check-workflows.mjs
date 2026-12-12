@@ -15,12 +15,12 @@ for (const file of readdirSync(directory).filter((name) => /\.ya?ml$/.test(name)
   assert(jobs, `${file}: jobs required`);
   for (const match of jobs.matchAll(/^ {2}([\w-]+):\s*\n([\s\S]*?)(?=^ {2}[\w-]+:\s*\n|$(?![\s\S]))/gm)) {
     const job = match[2];
-    assert(/^ {4}timeout-minutes:\s*[1-9]\d*\s*$/m.test(job), `${file}/${match[1]}: positive timeout required`);
     const reusable = /^ {4}uses:\s*(.*)$/m.exec(job);
     if (reusable) {
       assert(reusable[1].startsWith('./.github/workflows/'), `${file}: reusable workflows must be local`);
       continue;
     }
+    assert(/^ {4}timeout-minutes:\s*[1-9]\d*\s*$/m.test(job), `${file}/${match[1]}: positive timeout required`);
     const label = /^ {4}runs-on:\s*(.*)$/m.exec(job)?.[1]?.trim();
     assert(label, `${file}/${match[1]}: runs-on required`);
     const matrix = /^\$\{\{\s*matrix\.(\w+)\s*\}\}$/.exec(label);

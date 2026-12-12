@@ -39,12 +39,14 @@ that text is refused exactly when native parsing would change it, and that GetIn
 replies parse losslessly. Shared fakes live in `test/helpers/`; `test/e2e/`
 holds the built-runtime tier.
 
-CI uses only GitHub-hosted Ubuntu and macOS runners with Node 24 and current;
-Windows test jobs are not used. Every job is bounded, permissions are explicit
-and actions are pinned by full commit SHA. One cell also runs
-`npm audit signatures`; CodeQL analyzes the code and the workflows, and OpenSSF
-Scorecard reports supply-chain checks. Organization sessions run these checks
-on Linux through `remote-run`, never Windows or desktop test suites.
+Before pushing, run the applicable local checks above. Dispatching Release
+on `main` runs the full Ubuntu and macOS matrix with Node 24 and current
+against the selected commit. All four cells must pass before version
+preparation starts. The prepared release also passes the existing Ubuntu
+publishing checks. One matrix cell runs `npm audit signatures`.
+
+CodeQL analyzes the code and workflows. OpenSSF Scorecard reports
+supply-chain checks. They use their existing security workflows.
 The gate covers Windows CRLF/NUL framing, fragmented UTF-8, the default lone-LF
 idle deadline and recovery latch through portable handle/process doubles in
 `e2e/pipe-framing.test.ts`. A preloaded handle fake also checks that the real
