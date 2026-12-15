@@ -14,11 +14,12 @@ npm run test:e2e
 npm run check:package
 npm run check:workflows
 npm audit --audit-level=high
+npm audit signatures
 ```
 
 Orca runs `npm ci` when creating a worktree with setup enabled. On Pics,
-where Node and Corepack are available, the hook can use Corepack to run the npm
-version bundled with Pics' Node release. Use `corepack npm@11.20.0 run <script>`
+where Node and Corepack are available, the hook can run the pinned npm
+version through Corepack. Use `corepack npm@12.2.3 run <script>`
 for the checks above if `npm` is missing from your PATH.
 
 | Tier | What it establishes |
@@ -39,14 +40,22 @@ that text is refused exactly when native parsing would change it, and that GetIn
 replies parse losslessly. Shared fakes live in `test/helpers/`; `test/e2e/`
 holds the built-runtime tier.
 
-Before pushing, run the applicable local checks above. Dispatching Release
-on `main` runs the full Ubuntu and macOS matrix with Node 24 and current
-against the selected commit. All four cells must pass before version
-preparation starts. The prepared release also passes the existing Ubuntu
-publishing checks. One matrix cell runs `npm audit signatures`.
+Before pushing, run the checks above locally. Check, Release, CodeQL and
+Scorecard are disabled in GitHub Actions. Keep them disabled until an approved
+runner route is available. Public workflows must never target self-hosted
+runners. The manual Registry workflow only publishes an existing tag.
 
-CodeQL analyzes the code and workflows. OpenSSF Scorecard reports
-supply-chain checks. They use their existing security workflows.
+The release definition requires all four combinations of Ubuntu 24.04 and
+macOS 15 with Node 24 and 26 before version preparation. The Ubuntu Node 24
+job verifies package signatures. Keep the Node 26 patch in Release aligned
+with Check. Local Linux checks leave the macOS cells unverified.
+
+Weekly local CodeQL and Scorecard scans run separately. A successful local
+scan does not establish a GitHub upload. Verify processing for the exact
+commit and analysis category before reporting GitHub coverage. Recurring
+uploads require a repository-scoped identity with code scanning write access.
+OpenSSF publication is a separate step.
+
 The gate covers Windows CRLF/NUL framing, fragmented UTF-8, the default lone-LF
 idle deadline and recovery latch through portable handle/process doubles in
 `e2e/pipe-framing.test.ts`. A preloaded handle fake also checks that the real

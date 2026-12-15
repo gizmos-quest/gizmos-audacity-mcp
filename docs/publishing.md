@@ -5,14 +5,18 @@ Publication is an owner action. The npm package is `@gizmos-quest/audacity-mcp`;
 `io.github.gizmos-quest/gizmos-audacity-mcp` (the package's `mcpName`). Agents
 never publish, tag by hand or change repository settings.
 
+Release and its required Check workflow are currently disabled. The release
+instructions below apply only after the runner route has been approved and
+verified. Registry remains a separate manual workflow for existing tags.
+
 ## Before the first release
 
 1. **Make the repository public**, then switch on what public repositories get:
    private vulnerability reporting, secret scanning with push protection,
    Dependabot alerts and a ruleset for `main` that blocks force pushes and
    deletion. Runner groups must never grant this repository self-hosted runners.
-2. **Watch the first hosted runs** of `Check`, `CodeQL` and `Scorecard`. A
-   configured workflow is not evidence that GitHub ran it.
+2. **Verify the checks** described in [testing](testing.md), including the
+   runner assignments and the results for the selected commit.
 3. **Create the npm package once.** npm configures trusted publishing only for
    an existing package. With the `gizmos-quest` npm organization in place,
    publish a placeholder from an empty folder with your own login and 2FA:
@@ -44,7 +48,7 @@ settings page.
 Dispatch **Release** (*Actions → Release → Run workflow* on `main`) with
 `initial` for the version already in `package.json` (first release only), or
 `patch`, `minor` or `major`. In `gizmos-quest/gizmos-audacity-mcp`,
-the selected commit must pass the Ubuntu/macOS and Node 24/current matrix
+the selected commit must pass the Ubuntu/macOS and Node 24/26 matrix
 before the release job runs. The release job moves the changelog's
 Unreleased notes under the new version (dated by the dispatch commit), sets the
 version in `package.json`, the lockfile and `server.json`, and runs the CI gates.

@@ -14,5 +14,5 @@ scripts:
 
     # Pics has a compatible Node runtime and Corepack, but no npm binary.
     export COREPACK_ENABLE_AUTO_PIN=0
-    exec corepack npm@11.20.0 ci --engine-strict --include=dev
+    exec corepack npm@12.2.3 ci --engine-strict --include=dev
 setupAgentStartupPolicy: wait-for-setup
