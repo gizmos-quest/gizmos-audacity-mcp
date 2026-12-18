@@ -1,5 +1,5 @@
 import { win32 } from 'node:path';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { formatCommand, type ParamValue, parseInfoJson } from '../src/format.js';
 
@@ -57,7 +57,7 @@ const UNSAFE = ['"', '\n', '\r', '\0'];
 const text = (chars: string[], maxLength = 24) => fc.string({ unit: fc.constantFrom(...chars), maxLength });
 
 describe('formatCommand properties', () => {
-  it('sends every accepted command as one line within budget that native parsing reads back unchanged', () => {
+  it('sends every accepted command as one line within budget that native parsing reads back unchanged', async () => {
     const id = fc.stringMatching(/^[A-Za-z][A-Za-z0-9_-]{0,15}$/);
     const name = fc.stringMatching(/^[A-Za-z_][A-Za-z0-9_ -]{0,10}$/).filter((key) => !/^filename$/i.test(key));
     const value: fc.Arbitrary<ParamValue> = fc.oneof(
@@ -66,7 +66,7 @@ describe('formatCommand properties', () => {
       fc.double({ noNaN: true, noDefaultInfinity: true }),
       text(CHARS).filter((item) => !nativeChanges(item)),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(id, fc.dictionary(name, value, { maxKeys: 5 }), (command, params) => {
         const line = formatCommand(command, params, 'linux');
         expect(line).not.toMatch(/[\r\n\0]/);
@@ -78,8 +78,8 @@ describe('formatCommand properties', () => {
     );
   });
 
-  it('refuses text exactly when native parsing would change it', () => {
-    fc.assert(
+  it('refuses text exactly when native parsing would change it', async () => {
+    await fc.assert(
       fc.property(text([...CHARS, ...UNSAFE]), (Text) => {
         if (nativeChanges(Text)) expect(() => formatCommand('SetLabel', { Text }, 'linux')).toThrow();
         else expect(nativeParameters(formatCommand('SetLabel', { Text }, 'linux')).Text).toBe(Text);
@@ -87,10 +87,10 @@ describe('formatCommand properties', () => {
     );
   });
 
-  it('sends Windows paths that still name the same file after native parsing', () => {
+  it('sends Windows paths that still name the same file after native parsing', async () => {
     const segment = fc.string({ unit: fc.constantFrom('a', 'n', 'e', 'w', 't', ' ', '-', '.', 'é'), minLength: 1 });
     const root = fc.constantFrom('C:', 'd:', '\\\\server\\share');
-    fc.assert(
+    await fc.assert(
       fc.property(root, fc.array(segment, { minLength: 1, maxLength: 4 }), (drive, segments) => {
         const path = [drive, ...segments].join('\\');
         const sent = nativeParameters(formatCommand('Import2', { Filename: path }, 'win32')).Filename ?? '';
@@ -100,10 +100,10 @@ describe('formatCommand properties', () => {
     );
   });
 
-  it('refuses a command over the native byte budget instead of truncating it', () => {
+  it('refuses a command over the native byte budget instead of truncating it', async () => {
     const platform = fc.constantFrom<NodeJS.Platform>('linux', 'win32');
     const long = fc.string({ unit: fc.constantFrom('a', 'é', '€', '😀'), minLength: 150, maxLength: 600 });
-    fc.assert(
+    await fc.assert(
       fc.property(platform, long, (target, Text) => {
         const line = `SetLabel: Text=${Text}`;
         if (Buffer.byteLength(line, 'utf8') + (target === 'win32' ? 3 : 1) > 1023)
@@ -140,7 +140,7 @@ function flattened(value: unknown): unknown {
 }
 
 describe('parseInfoJson properties', () => {
-  it('reads any GetInfo reply whose strings escape only quotes', () => {
+  it('reads any GetInfo reply whose strings escape only quotes', async () => {
     // A string that natively ends in a backslash stays ambiguous (see src/format.ts).
     const string = text([...CHARS, ...UNSAFE, '}', ']'], 16).filter((item) => !item.endsWith('\\'));
     const { tree } = fc.letrec<{ tree: unknown; item: unknown; list: unknown[]; record: Record<string, unknown> }>(
@@ -159,7 +159,7 @@ describe('parseInfoJson properties', () => {
         record: fc.dictionary(string, tie('item'), { maxKeys: 4 }),
       }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(text(['a', ' ', '\n', ':', '"'], 8), tree, (prefix, value) => {
         expect(parseInfoJson(`${prefix}${nativeJson(value)}`)).toEqual(JSON.parse(JSON.stringify(flattened(value))));
       }),
