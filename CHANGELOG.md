@@ -12,6 +12,11 @@ input and result shapes, and environment variables.
 - A manual Registry workflow publishes a release's `server.json` to the MCP
   Registry through GitHub Actions OIDC, without a personal login.
 
+### Changed
+
+- The scheduled CodeQL and OpenSSF Scorecard workflows are gone; the release job
+  no longer repeats the gates its quality matrix already ran.
+
 ### Fixed
 
 - The release workflow waits up to ten minutes for npm to serve a new version

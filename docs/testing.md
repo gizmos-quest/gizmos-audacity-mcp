@@ -22,13 +22,13 @@ where Node and Corepack are available, the hook can run the pinned npm
 version through Corepack. Use `corepack npm@12.2.3 run <script>`
 for the checks above if `npm` is missing from your PATH.
 
-| Tier | What it establishes |
-| --- | --- |
-| Unit + contracts | Strict schemas, byte budgets, orchestration, state guards, public tools/argument shapes, annotations and output compatibility |
-| Properties | Generated commands and GetInfo replies (fast-check) checked against a model of Audacity 3.7.8's parameter parser and JSON output |
-| Coverage | All `src/**/*.ts`, including unimported files; enforced floors: statements 96%, branches 92%, functions 96%, lines 97% |
-| Built E2E | Production stdio entry/helper and SDK boundary with recorded native bytes, fragmentation/delay/disconnect, uncertainty and recovery; Windows framing through portable handle doubles |
-| Package check | Allowlisted files, size limits, metadata and installed-tarball stdio startup; never publishes |
+| Tier             | What it establishes                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit + contracts | Strict schemas, byte budgets, orchestration, state guards, public tools/argument shapes, annotations and output compatibility                                                        |
+| Properties       | Generated commands and GetInfo replies (fast-check) checked against a model of Audacity 3.7.8's parameter parser and JSON output                                                     |
+| Coverage         | All `src/**/*.ts`, including unimported files; enforced floors: statements 96%, branches 92%, functions 96%, lines 97%                                                               |
+| Built E2E        | Production stdio entry/helper and SDK boundary with recorded native bytes, fragmentation/delay/disconnect, uncertainty and recovery; Windows framing through portable handle doubles |
+| Package check    | Allowlisted files, size limits, metadata and installed-tarball stdio startup; never publishes                                                                                        |
 
 Unit tests mirror the source tree: `test/<path>/<module>.test.ts` covers
 `src/<path>/<module>.ts` (or `scripts/`), and `<module>.<aspect>.test.ts` splits a
@@ -40,21 +40,20 @@ that text is refused exactly when native parsing would change it, and that GetIn
 replies parse losslessly. Shared fakes live in `test/helpers/`; `test/e2e/`
 holds the built-runtime tier.
 
-Before pushing, run the checks above locally. Check, Release, CodeQL and
-Scorecard are disabled in GitHub Actions. Keep them disabled until an approved
-runner route is available. Public workflows must never target self-hosted
-runners. The manual Registry workflow only publishes an existing tag.
+Before pushing, run the checks above locally. No workflow runs on push, pull
+request or schedule: Release is dispatched by hand on `main` and calls Check, and
+Registry publishes an existing tag. Check and Release are disabled in GitHub
+Actions until the first release is approved. They use GitHub-hosted runners: the
+self-hosted runner groups refuse public repositories, and npm trusted publishing
+with provenance works only from hosted runners.
 
 The release definition requires all four combinations of Ubuntu 24.04 and
 macOS 15 with Node 24 and 26 before version preparation. The Ubuntu Node 24
 job verifies package signatures. Keep the Node 26 patch in Release aligned
 with Check. Local Linux checks leave the macOS cells unverified.
 
-Weekly local CodeQL and Scorecard scans run separately. A successful local
-scan does not establish a GitHub upload. Verify processing for the exact
-commit and analysis category before reporting GitHub coverage. Recurring
-uploads require a repository-scoped identity with code scanning write access.
-OpenSSF publication is a separate step.
+CodeQL and Scorecard scans run locally, outside GitHub Actions. A local scan does
+not establish GitHub code scanning coverage.
 
 The gate covers Windows CRLF/NUL framing, fragmented UTF-8, the default lone-LF
 idle deadline and recovery latch through portable handle/process doubles in

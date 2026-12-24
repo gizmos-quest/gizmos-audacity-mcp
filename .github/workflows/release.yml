@@ -45,15 +45,11 @@ jobs:
       - run: npm run release:prepare
         env:
           RELEASE_LEVEL: ${{ inputs.level }}
-      - run: npm run check:workflows
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
+      # The quality matrix passed for this commit. Only the version changed since,
+      # so check what depends on it: the build, the packed tarball and its start.
       - run: npm run build
       - run: npm run test:e2e
       - run: npm run check:package
-      - run: npm audit --audit-level=high
-      - run: npm audit signatures
       - run: npm run release:publish
         env:
           GH_TOKEN: ${{ github.token }}
